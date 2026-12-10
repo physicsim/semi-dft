@@ -2,20 +2,33 @@
 # ------------------------------------------------------------
 # 역할: 계산 환경 준비 (Codespace를 처음 만들 때 자동 실행)
 #   1. Quantum ESPRESSO(pw.x) 설치
+#      - apt 패키지 버전은 "buffer overflow detected" 오류로 멈추는
+#        알려진 문제가 있어서 conda-forge 버전을 씀 (~/qe 에 설치)
 #   2. Python 패키지 설치 (requirements.txt)
 #   3. 의사퍼텐셜 파일 내려받기 (pseudo/ 폴더)
 # 수동 실행: bash scripts/setup.sh
 # ------------------------------------------------------------
 set -euo pipefail
 cd "$(dirname "$0")/.."
+REPO="$(pwd)"
 
-if ! command -v pw.x >/dev/null 2>&1; then
-  echo "[1/3] Quantum ESPRESSO 설치"
-  sudo apt-get update -y
-  sudo apt-get install -y --no-install-recommends quantum-espresso
+echo "[1/3] Quantum ESPRESSO (conda-forge) 설치"
+if [ ! -x "$HOME/qe/bin/pw.x" ]; then
+  # 문제 있는 apt 버전이 깔려 있으면 제거
+  if dpkg -s quantum-espresso >/dev/null 2>&1; then
+    sudo apt-get remove -y quantum-espresso
+  fi
+  command -v bzip2 >/dev/null 2>&1 || { sudo apt-get update -y; sudo apt-get install -y bzip2; }
+  if [ ! -x "$HOME/bin/micromamba" ]; then
+    (cd "$HOME" && curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj bin/micromamba)
+  fi
+  "$HOME/bin/micromamba" create -y -p "$HOME/qe" -c conda-forge qe
 else
-  echo "[1/3] Quantum ESPRESSO 이미 설치됨"
+  echo "  이미 설치됨: $HOME/qe/bin/pw.x"
 fi
+# pw.x와 mpirun만 연결 (conda 폴더 전체를 PATH에 넣으면 다른 Python이 섞일 수 있음)
+sudo ln -sf "$HOME/qe/bin/pw.x" /usr/local/bin/pw.x
+sudo ln -sf "$HOME/qe/bin/mpirun" /usr/local/bin/mpirun
 
 echo "[2/3] Python 패키지 설치"
 pip install --quiet -r requirements.txt
@@ -30,5 +43,5 @@ done
 
 echo "확인:"
 which pw.x
-ls pseudo
+ls "$REPO/pseudo"
 echo "준비 완료. 다음: python steps/01_scf.py"
