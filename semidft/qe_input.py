@@ -13,8 +13,14 @@ def _fortran(x):
 
 
 def make_input(s, calculation="scf", a=None, ecutwfc=None, ecutrho=None,
-               kpts=None, kshift=None, conv_thr=1e-8, prefix="calc"):
-    """s: config.load_settings()의 결과. 나머지 인자를 주면 그 값으로 덮어씀."""
+               kpts=None, kshift=None, conv_thr=1e-8, prefix="calc",
+               kpoints_tpiba=None, system_extra=None):
+    """s: config.load_settings()의 결과. 나머지 인자를 주면 그 값으로 덮어씀.
+
+    kpoints_tpiba : [(kx, ky, kz), ...] 데카르트 좌표(2π/a 단위)의 k점 목록.
+                    주면 K_POINTS tpiba로 이 점들만 계산 (유효질량용)
+    system_extra  : {"input_dft": "'hse'", "nqx1": 2, ...} &system에 추가할 변수
+    """
     a = a if a is not None else s["a"]
     ecutwfc = ecutwfc if ecutwfc is not None else s["ecutwfc"]
     ecutrho = ecutrho if ecutrho is not None else s["ecutrho"]
@@ -35,6 +41,7 @@ def make_input(s, calculation="scf", a=None, ecutwfc=None, ecutrho=None,
         f"  nat = {len(s['positions'])}, ntyp = {len(s['species'])}",
         f"  ecutwfc = {ecutwfc}, ecutrho = {ecutrho}",
         f"  nbnd = {s['nbnd']}",
+    ] + [f"  {k} = {v}" for k, v in (system_extra or {}).items()] + [
         "/",
         "&electrons",
         f"  conv_thr = {_fortran(conv_thr)}",
@@ -53,7 +60,11 @@ def make_input(s, calculation="scf", a=None, ecutwfc=None, ecutrho=None,
     lines.append(f"ATOMIC_POSITIONS {s['positions_units']}")
     lines += [f"  {el} {x:.6f} {y:.6f} {z:.6f}" for el, x, y, z in s["positions"]]
 
-    if calculation == "bands":
+    if kpoints_tpiba is not None:
+        lines.append("K_POINTS tpiba")
+        lines.append(f"  {len(kpoints_tpiba)}")
+        lines += [f"  {kx:.8f} {ky:.8f} {kz:.8f} 1.0" for kx, ky, kz in kpoints_tpiba]
+    elif calculation == "bands":
         path = s["kpath"]
         n = s["kpath_density"]
         lines.append("K_POINTS crystal_b")

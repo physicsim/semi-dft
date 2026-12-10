@@ -26,3 +26,13 @@ def test_make_input_scf_and_bands():
     assert "calculation = 'bands'" in bands
     assert "verbosity   = 'high'" in bands
     assert "verbosity" not in scf
+
+
+def test_explicit_kpoints_and_extra_system_variables():
+    s = load_settings("Si", verbose=False)
+    txt = make_input(s, "bands", kpoints_tpiba=[(0, 0.85, 0), (0.01, 0.85, 0)],
+                     system_extra={"input_dft": "'hse'", "nqx1": 2})
+    assert "K_POINTS tpiba\n  2\n" in txt
+    assert "crystal_b" not in txt
+    assert "input_dft = 'hse'" in txt and "nqx1 = 2" in txt
+    assert txt.index("input_dft") < txt.index("&electrons")
