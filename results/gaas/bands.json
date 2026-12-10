@@ -1,0 +1,31 @@
+{
+  "vbm_eV": 6.7183,
+  "cbm_eV": 7.2539,
+  "gap_eV": 0.5355999999999996,
+  "gap_indirect_eV": 0.5355999999999996,
+  "is_direct": true,
+  "gap_gamma_eV": 0.5355999999999996,
+  "gap_direct_min_eV": 0.5355999999999996,
+  "k_vbm": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "k_cbm": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "a_A": 5.653,
+  "bands_at": "experimental",
+  "n_occ": 9,
+  "d_band_center_eV": -14.741747524752476,
+  "d_band_width_eV": 0.01440000000000019,
+  "d_band_indices": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ]
+}
