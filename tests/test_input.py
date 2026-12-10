@@ -24,3 +24,5 @@ def test_make_input_scf_and_bands():
     bands = make_input(s, "bands")
     assert "K_POINTS crystal_b" in bands
     assert "calculation = 'bands'" in bands
+    assert "verbosity   = 'high'" in bands
+    assert "verbosity" not in scf

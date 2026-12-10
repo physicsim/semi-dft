@@ -40,6 +40,9 @@ def make_input(s, calculation="scf", a=None, ecutwfc=None, ecutrho=None,
         f"  conv_thr = {_fortran(conv_thr)}",
         "/",
     ]
+    if calculation in ("bands", "nscf"):
+        # k점이 100개 이상이면 pw.x가 밴드 에너지를 출력하지 않으므로 켜 둠
+        lines.insert(lines.index("/"), "  verbosity   = 'high'")
     if calculation in ("relax", "vc-relax"):
         lines += ["&ions", "/"]
     if calculation == "vc-relax":

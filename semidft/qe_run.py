@@ -86,5 +86,8 @@ def parse_bands(text):
         header, _, body = part.partition("bands (ev):")
         kpts.append([float(x) for x in re.findall(FLOAT, header)[:3]])
         eigs.append([float(x) for x in re.findall(FLOAT, body)])
+    if not eigs:
+        hint = " (입력에 verbosity='high' 필요)" if "verbosity" in text else ""
+        raise ValueError("출력에서 밴드 에너지를 찾지 못했어요" + hint)
     nb = min(len(e) for e in eigs)
     return np.array(kpts), np.array([e[:nb] for e in eigs])
