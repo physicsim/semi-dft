@@ -36,7 +36,7 @@ MATERIALS = {
         "ecutwfc": 30,                    # 파동함수 컷오프 (Ry) - 02단계가 갱신
         "ecutrho_factor": 8,              # ecutrho = 8 x ecutwfc (ultrasoft)
         "kpts": (8, 8, 8),                # k점 격자 - 02단계가 갱신
-        "kshift": (0, 0, 0),              # 0 = Γ 포함, 1 = 반 칸 밀기
+        "kshift": (1, 1, 1),              # 0 = Γ 포함, 1 = 반 칸 밀기
         "nbnd": 8,                        # 점유 4개 + 빈 밴드 4개
         # 밴드 경로: QE ibrav=2의 역격자 벡터 기준 좌표 (crystal_b)
         # 데카르트(2π/a): L(½,½,½) Γ(0,0,0) X(0,1,0) W(½,1,0) K(¾,¾,0)
