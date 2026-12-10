@@ -1,0 +1,14 @@
+# 역할: GitHub에 push할 때마다 GitHub 서버가 tests/ 의 테스트를 자동 실행
+# (pw.x 없이 도는 테스트만 있음). 저장소 첫 화면에 통과 여부가 표시돼요.
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -q

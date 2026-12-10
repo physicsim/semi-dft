@@ -1,0 +1,9 @@
+# pw.x 작업 폴더: 용량이 크고 다시 만들 수 있으므로 올리지 않음
+runs/
+# 의사퍼텐셜: scripts/setup.sh가 내려받음
+pseudo/*.UPF
+# Python 임시 파일
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
