@@ -35,7 +35,7 @@ pip install --quiet -r requirements.txt
 
 echo "[3/3] 의사퍼텐셜 내려받기"
 mkdir -p pseudo
-for PP in Si.pbe-n-rrkjus_psl.1.0.0.UPF; do
+for PP in Si.pbe-n-rrkjus_psl.1.0.0.UPF Si.pbe-rrkj.UPF; do
   if [ ! -s "pseudo/$PP" ]; then
     wget -q -O "pseudo/$PP" "https://pseudopotentials.quantum-espresso.org/upf_files/$PP"
   fi

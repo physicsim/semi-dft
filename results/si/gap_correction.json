@@ -1,0 +1,38 @@
+{
+  "kgrid_gamma_centered": [
+    8,
+    8,
+    8
+  ],
+  "hse_params": {
+    "input_dft": "'hse'",
+    "nqx1": 4,
+    "nqx2": 4,
+    "nqx3": 4
+  },
+  "pseudo_for_mesh": "Si.pbe-rrkj.UPF",
+  "q_convergence_k6": {
+    "nq": [
+      1,
+      2,
+      3,
+      6
+    ],
+    "delta_eV": [
+      1.849,
+      1.011,
+      0.646,
+      0.574
+    ]
+  },
+  "mesh_gap_pbe": 0.6745000000000001,
+  "mesh_gap_hse": 1.2538,
+  "delta_indirect": 0.5792999999999999,
+  "gap_indirect_pbe": 0.6128,
+  "gap_indirect_hse_est": 1.1921,
+  "gap_direct_gamma_pbe": 2.5542,
+  "gap_direct_gamma_hse_est": 3.3213,
+  "wall_s_pbe": 3.45,
+  "wall_s_hse": 377.02,
+  "method": "HSE06 correction (norm-conserving, same mesh for PBE and HSE) added to the converged PBE (ultrasoft) band-path gap"
+}
