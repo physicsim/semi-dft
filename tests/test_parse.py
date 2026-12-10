@@ -1,5 +1,5 @@
 """pw.x 출력 파싱이 맞는지 확인 (실제 출력 형식을 흉내 낸 글자 사용)."""
-from semidft.qe_run import _to_seconds, parse_bands, parse_output
+from semidft.qe_run import _to_seconds, parse_bands, parse_final_structure, parse_output
 
 SAMPLE = """
      number of electrons       =         8.00
@@ -46,3 +46,30 @@ def test_parse_bands_handles_glued_negative_numbers():
 def test_to_seconds():
     assert _to_seconds("4.21s") == 4.21
     assert _to_seconds("1h 2m") == 3720
+
+
+VCRELAX = """
+Begin final coordinates
+     new unit-cell volume =    315.00000 a.u.^3 (    46.67 Ang^3 )
+
+CELL_PARAMETERS (alat=  6.02633110)
+   1.008000000   0.000000000   0.000000000
+  -0.504000000   0.872953607   0.000000000
+   0.000000000   0.000000000   1.632000000
+
+ATOMIC_POSITIONS (crystal)
+Ga            0.3333333333        0.6666666667        0.0000000000
+Ga            0.6666666667        0.3333333333        0.5000000000
+N             0.3333333333        0.6666666667        0.3769000000
+N             0.6666666667        0.3333333333        0.8769000000
+End final coordinates
+"""
+
+
+def test_parse_final_structure():
+    r = parse_final_structure(VCRELAX)
+    a = 1.008 * 6.02633110 * 0.529177210903
+    assert abs(r["cell_A"][0, 0] - a) < 1e-9
+    assert abs(r["cell_A"][2, 2] / r["cell_A"][0, 0] - 1.632 / 1.008) < 1e-9
+    assert [p[0] for p in r["positions"]] == ["Ga", "Ga", "N", "N"]
+    assert abs((r["positions"][2][3] - r["positions"][0][3]) - 0.3769) < 1e-12

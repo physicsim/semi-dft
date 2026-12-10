@@ -20,6 +20,9 @@ def make_input(s, calculation="scf", a=None, ecutwfc=None, ecutrho=None,
     kpoints_tpiba : [(kx, ky, kz), ...] 데카르트 좌표(2π/a 단위)의 k점 목록.
                     주면 K_POINTS tpiba로 이 점들만 계산 (유효질량용)
     system_extra  : {"input_dft": "'hse'", "nqx1": 2, ...} &system에 추가할 변수
+                    SOC는 {"noncolin": ".true.", "lspinorb": ".true."} (07단계)
+    육방정계(ibrav=4)는 s["c_over_a"]로 celldm(3)을 씀.
+    relax(원자 위치만), vc-relax(셀 모양까지) 계산도 지원 (03단계 GaN).
     """
     a = a if a is not None else s["a"]
     ecutwfc = ecutwfc if ecutwfc is not None else s["ecutwfc"]
@@ -38,6 +41,7 @@ def make_input(s, calculation="scf", a=None, ecutwfc=None, ecutrho=None,
         "&system",
         f"  ibrav = {s['ibrav']}",
         f"  celldm(1) = {a / BOHR:.8f}",   # Å → bohr
+    ] + ([f"  celldm(3) = {s['c_over_a']:.8f}"] if s["ibrav"] == 4 else []) + [
         f"  nat = {len(s['positions'])}, ntyp = {len(s['species'])}",
         f"  ecutwfc = {ecutwfc}, ecutrho = {ecutrho}",
         f"  nbnd = {s['nbnd']}",
@@ -53,7 +57,7 @@ def make_input(s, calculation="scf", a=None, ecutwfc=None, ecutrho=None,
     if calculation in ("relax", "vc-relax"):
         lines += ["&ions", "/"]
     if calculation == "vc-relax":
-        lines += ["&cell", "  press_conv_thr = 0.1", "/"]
+        lines += ["&cell", "  press_conv_thr = 0.2", "/"]
 
     lines.append("ATOMIC_SPECIES")
     lines += [f"  {el} {mass} {pp}" for el, mass, pp in s["species"]]

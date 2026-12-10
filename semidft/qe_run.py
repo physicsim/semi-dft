@@ -3,6 +3,7 @@
 run_pw(input_text, workdir, name) : 입력 파일 저장 → pw.x 실행 → 출력 글자 반환
 parse_output(text)                : 총에너지, 반복 수, 갭, 압력, 시간 등
 parse_bands(text)                 : 밴드 계산 결과 (k점 좌표, 고유값)
+parse_final_structure(text)       : relax / vc-relax가 끝난 뒤의 셀과 원자 위치
 
 병렬 실행: 환경변수 NP로 코어 수 지정 (예: NP=2 python steps/03_eos.py). 기본 1.
 """
@@ -26,7 +27,8 @@ def run_pw(input_text, workdir, name):
     np_ = int(os.environ.get("NP", "1"))
     cmd = ["pw.x", "-in", inp.name]
     if np_ > 1:
-        cmd = ["mpirun", "-np", str(np_)] + cmd
+        # 2 vCPU Codespace는 물리 코어 1개 + 하이퍼스레드라 이 옵션이 있어야 2개로 돌아감
+        cmd = ["mpirun", "--use-hwthread-cpus", "-np", str(np_)] + cmd
     with open(out, "w") as f:
         result = subprocess.run(cmd, cwd=workdir, stdout=f, stderr=subprocess.STDOUT)
 
@@ -34,6 +36,9 @@ def run_pw(input_text, workdir, name):
     if result.returncode != 0 or "JOB DONE" not in text:
         crash = workdir / "CRASH"
         msg = crash.read_text() if crash.exists() else text[-1500:]
+        if result.returncode in (-9, 137):
+            msg = ("메모리 부족으로 운영체제가 pw.x를 강제 종료한 것 같아요 (신호 9). "
+                   "k점·q점·컷오프를 줄이거나 NP를 1로 해 보세요.\n" + msg)
         raise RuntimeError(f"pw.x 실패: {out}\n---- 마지막 메시지 ----\n{msg}")
     return text
 
@@ -91,3 +96,34 @@ def parse_bands(text):
         raise ValueError("출력에서 밴드 에너지를 찾지 못했어요" + hint)
     nb = min(len(e) for e in eigs)
     return np.array(kpts), np.array([e[:nb] for e in eigs])
+
+
+def parse_final_structure(text):
+    """relax / vc-relax 출력의 마지막 셀과 원자 위치.
+
+    돌려주는 값:
+      cell_A    : 3x3 격자 벡터 (Å). vc-relax가 아니면 None
+      positions : [(원소, x, y, z), ...] 출력에 적힌 단위 그대로 (이 프로젝트는 crystal)
+    """
+    res = {"cell_A": None, "positions": None}
+    cells = list(re.finditer(rf"CELL_PARAMETERS \(alat=\s*({FLOAT})\)\s*\n"
+                             rf"((?:\s*{FLOAT}\s+{FLOAT}\s+{FLOAT}\s*\n){{3}})", text))
+    if cells:
+        m = cells[-1]
+        alat = float(m.group(1))
+        vec = np.array([[float(x) for x in re.findall(FLOAT, line)]
+                        for line in m.group(2).strip().splitlines()])
+        res["cell_A"] = vec * alat * 0.529177210903
+    blocks = list(re.finditer(r"ATOMIC_POSITIONS \((\w+)\)\s*\n((?:\s*[A-Z][a-z]?\d*\s+.*\n)+)", text))
+    if blocks:
+        pos = []
+        for line in blocks[-1].group(2).strip().splitlines():
+            parts = line.split()
+            pos.append((parts[0], *map(float, parts[1:4])))
+        res["positions"] = pos
+    return res
+
+
+def qe_version(text):
+    m = re.search(r"Program PWSCF v\.(\S+)", text)
+    return m.group(1) if m else None

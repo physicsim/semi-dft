@@ -3,9 +3,10 @@
 하는 일:
   ① 같은 Γ 포함 k점 격자에서 PBE와 HSE06(하이브리드 범함수)으로 각각 SCF
      - 하이브리드는 norm-conserving 의사퍼텐셜로 계산 (ultrasoft보다 약 18배 빠르고 Δ는 거의 같음)
-     - q점 격자 nq=5 (k=6에서 시험: nq=1,2,3,6 → Δ = 1.85, 1.01, 0.65, 0.57 eV로 수렴.
-       2x2x2는 교환을 단위셀 근처에서 잘라 갭을 약 0.4 eV 과대평가함)
-     - 10x10x10 Γ 포함 격자는 Γ(가전자대 꼭대기)와 Γ–X의 0.8 지점(전도대 바닥 근처)을 포함
+     - q점 격자 nq=4 (k=6에서 시험: nq=1,2,3,6 → Δ = 1.85, 1.01, 0.65, 0.57 eV로 수렴.
+       HSE 짧은 거리 커널의 폭(약 2ω)보다 q점 간격이 촘촘해야 함)
+     - 8x8x8 Γ 포함 격자는 Γ(가전자대 꼭대기)와 Γ–X의 0.75 지점(전도대 바닥 근처)을 포함
+       (10x10x10 + nq=5는 메모리 8 GB에서 강제 종료됨)
   ② 같은 격자 위에서의 갭 차이 Δ = 갭(HSE) − 갭(PBE) 를 구하고,
      04단계의 정확한 PBE 간접 갭에 Δ를 더해 HSE 간접 갭을 추정
      (격자가 CBM을 정확히 포함하지 않아 생기는 오차가 두 계산에서 상쇄됨)
@@ -29,7 +30,7 @@ from semidft.qe_input import make_input
 from semidft.qe_run import parse_bands, parse_output, run_pw
 
 NAME = "Si"
-KGRID = (8, 8, 8)            # Γ 포함. Γ–X의 0.75 지점 포함 (10^3은 8 GB 메모리 초과)
+KGRID = (8, 8, 8)             # Γ 포함. Γ–X의 0.75 지점(전도대 바닥 근처) 포함
 NQ = 4                        # q점 격자. KGRID를 나누어떨어지게 해야 함
 HSE = {"input_dft": "'hse'", "nqx1": NQ, "nqx2": NQ, "nqx3": NQ}
 NC_PP = "Si.pbe-rrkj.UPF"     # norm-conserving 의사퍼텐셜 (setup.sh가 내려받음)
@@ -58,7 +59,7 @@ def mesh_gaps(text):
     return r["gap_on_mesh_eV"], e[ig, n_occ] - e[ig, n_occ - 1], r["wall_s"]
 
 
-print("① PBE SCF (norm-conserving, Γ 포함 10x10x10)")
+print(f"① PBE SCF (norm-conserving, Γ 포함 {KGRID})")
 g_pbe, gd_pbe, t_pbe = mesh_gaps(run_pw(
     make_input(s_nc, "scf", kpts=KGRID, kshift=(0, 0, 0), prefix="pbe", **NC), work, "pbe"))
 print(f"   격자 위 갭 {g_pbe:.3f} eV, Γ 직접 갭 {gd_pbe:.3f} eV ({t_pbe:.0f}s)")

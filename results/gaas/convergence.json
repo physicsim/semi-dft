@@ -1,0 +1,16 @@
+{
+  "ecutwfc": 70,
+  "ecutrho": 560,
+  "kpts": [
+    6,
+    6,
+    6
+  ],
+  "kshift": [
+    1,
+    1,
+    1
+  ],
+  "tolerance_meV_per_atom": 1.0,
+  "note": "총에너지는 90 Ry까지도 10 Ry당 약 1.3 meV/원자씩 내려가 1 meV 기준 미수렴. 압력은 70 Ry부터 ±0.3 kbar(격자상수 약 0.001 Å), 격자 위 갭은 0.2 meV 이내로 수렴해 70 Ry 선택"
+}

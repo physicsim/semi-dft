@@ -35,11 +35,26 @@ pip install --quiet -r requirements.txt
 
 echo "[3/3] 의사퍼텐셜 내려받기"
 mkdir -p pseudo
-for PP in Si.pbe-n-rrkjus_psl.1.0.0.UPF Si.pbe-rrkj.UPF; do
-  if [ ! -s "pseudo/$PP" ]; then
-    wget -q -O "pseudo/$PP" "https://pseudopotentials.quantum-espresso.org/upf_files/$PP"
-  fi
-done
+URL="https://pseudopotentials.quantum-espresso.org/upf_files"
+# 한 줄에 후보를 공백으로: 첫 파일이 받아지면 끝, 안 되면 다음 후보 (ultrasoft → PAW)
+while read -r CANDIDATES; do
+  [ -z "$CANDIDATES" ] && continue
+  OK=""
+  for PP in $CANDIDATES; do
+    if [ -s "pseudo/$PP" ]; then OK=1; break; fi
+    if wget -q -O "pseudo/$PP" "$URL/$PP" && [ -s "pseudo/$PP" ]; then OK=1; break; fi
+    rm -f "pseudo/$PP"
+  done
+  if [ -z "$OK" ]; then echo "  ⚠ 받지 못함: $CANDIDATES"; fi
+done <<'LIST'
+Si.pbe-n-rrkjus_psl.1.0.0.UPF
+Si.pbe-rrkj.UPF
+Ga.pbe-dnl-rrkjus_psl.1.0.0.UPF Ga.pbe-dnl-kjpaw_psl.1.0.0.UPF
+As.pbe-n-rrkjus_psl.1.0.0.UPF As.pbe-n-kjpaw_psl.1.0.0.UPF
+N.pbe-n-rrkjus_psl.1.0.0.UPF N.pbe-n-kjpaw_psl.1.0.0.UPF
+Ga.rel-pbe-dnl-rrkjus_psl.1.0.0.UPF Ga.rel-pbe-dnl-kjpaw_psl.1.0.0.UPF
+As.rel-pbe-n-rrkjus_psl.1.0.0.UPF As.rel-pbe-n-kjpaw_psl.1.0.0.UPF
+LIST
 
 echo "확인:"
 which pw.x
