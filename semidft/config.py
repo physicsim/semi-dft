@@ -160,9 +160,9 @@ MATERIALS = {
         "kpath_density": 15,
         "bands_at": "relaxed",
         "n_semicore_d": 10,               # Ga 2개 × d 5개
-        "mass": {"dirs": HEX_DIRS, "dk_e": 0.05, "dk_h": 0.05,
+        "mass": {"dirs": HEX_DIRS, "dk_e": 0.05, "dk_h": 0.02,
                  "ranges_e": [0.01, 0.02, 0.03, 0.04, 0.05],
-                 "ranges_h": [0.01, 0.02, 0.03, 0.04, 0.05]},
+                 "ranges_h": [0.005, 0.01, 0.015, 0.02]},
         "experiment": {                   # 대표값: Vurgaftman & Meyer, J. Appl. Phys. 94, 3675 (2003) 등
             "a": 3.189, "c": 5.185, "u": 0.377,
             "B_GPa": 210.0,               # 측정값 범위가 넓음 (약 190–245)
