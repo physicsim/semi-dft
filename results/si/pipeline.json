@@ -1,17 +1,17 @@
 {
   "material": "Si",
-  "started": "2026-12-11T00:48:04",
-  "git_commit": "1f53076",
+  "started": "2026-12-11T04:38:47",
+  "git_commit": "daf5682",
   "python": "3.14.2",
   "NP": "1",
   "steps": {
     "01": {
-      "seconds": 11.5,
+      "seconds": 20.5,
       "log": "runs/si/logs/01.log",
       "max_rel_change_vs_previous": 0.0,
       "max_change_key": null
     }
   },
   "qe_version": "7.6",
-  "finished": "2026-12-11T00:48:15"
+  "finished": "2026-12-11T04:39:07"
 }
