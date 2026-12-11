@@ -1,0 +1,10 @@
+{
+  "material": "GaAs",
+  "started": "2026-12-11T00:39:19",
+  "git_commit": "7371a6c",
+  "python": "3.14.2",
+  "NP": "1",
+  "steps": {},
+  "qe_version": "7.6",
+  "finished": "2026-12-11T00:39:19"
+}

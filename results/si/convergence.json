@@ -6,11 +6,10 @@
     6,
     6
   ],
-  "tolerance_meV_per_atom": 1.0,
   "kshift": [
     1,
     1,
     1
   ],
-  "note": "Shifted 6^3 (28 pts) error 0.03 meV/atom vs Gamma-centered 10^3 (47 pts) 0.29 meV/atom"
+  "tolerance_meV_per_atom": 1.0
 }

@@ -1,0 +1,17 @@
+{
+  "material": "Si",
+  "started": "2026-12-11T00:47:39",
+  "git_commit": "7371a6c",
+  "python": "3.14.2",
+  "NP": "1",
+  "steps": {
+    "01": {
+      "seconds": 11.7,
+      "log": "runs/si/logs/01.log",
+      "max_rel_change_vs_previous": 122.68749999999999,
+      "max_change_key": "pressure_kbar"
+    }
+  },
+  "qe_version": "7.6",
+  "finished": "2026-12-11T00:47:50"
+}

@@ -1,7 +1,10 @@
 {
   "vbm_eV": 5.98,
   "cbm_eV": 6.5928,
+  "gap_eV": 0.6128,
   "gap_indirect_eV": 0.6128,
+  "is_direct": false,
+  "gap_gamma_eV": 2.5542,
   "gap_direct_min_eV": 2.5542,
   "k_vbm": [
     0.0,
@@ -13,5 +16,7 @@
     0.85,
     0.0
   ],
-  "a_A": 5.46962355264029
+  "a_A": 5.46962355264029,
+  "bands_at": "relaxed",
+  "n_occ": 4
 }

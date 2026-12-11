@@ -15,7 +15,7 @@ from semidft.qe_input import make_input
 from semidft.qe_run import parse_output, run_pw
 
 NAME = material_from_argv()
-s = load_settings(NAME)
+s = load_settings(NAME, use_results=False)   # 첫 SCF는 항상 config 값으로
 text = run_pw(make_input(s, "scf"), runs_dir(NAME, "01_scf"), "scf")
 r = parse_output(text)
 nat = len(s["positions"])
