@@ -1,0 +1,15 @@
+{
+  "ecutwfc": 90,
+  "ecutrho": 720,
+  "kpts": [
+    8,
+    8,
+    5
+  ],
+  "kshift": [
+    0,
+    0,
+    0
+  ],
+  "tolerance_meV_per_atom": 1.0
+}

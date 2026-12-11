@@ -1,0 +1,12 @@
+{
+  "energy_Ry": -383.12095733,
+  "scf_iterations": 9,
+  "n_electrons": 36.0,
+  "n_kpoints": 21,
+  "homo_eV": 9.756,
+  "lumo_eV": 11.688,
+  "gap_on_mesh_eV": 1.9320000000000004,
+  "pressure_kbar": 42.56,
+  "wall_s": 28.07,
+  "job_done": true
+}

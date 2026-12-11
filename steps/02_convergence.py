@@ -32,10 +32,12 @@ K_FIXED = kgrid(s, s["k_for_ecut_test"])
 nat = len(s["positions"])
 work = runs_dir(NAME, "02_convergence")
 rows = []
+LAST = {}
 
 
 def energy_meV_per_atom(name, **kw):
     r = parse_output(run_pw(make_input(s, "scf", **kw), work, name))
+    LAST.update(r)
     return r["energy_Ry"] * RY_TO_EV * 1000 / nat, r["wall_s"], r["n_kpoints"]
 
 
@@ -56,7 +58,7 @@ for ec in ECUTS:
                                    kpts=K_FIXED)
     e_cut.append(e)
     rows.append(["ecutwfc", ec, "x".join(map(str, K_FIXED)), e, t, nk])
-    print(f"  ecutwfc = {ec:3d} Ry   E = {e:.2f} meV/원자   {t:.1f}s")
+    print(f"  ecutwfc = {ec:3d} Ry   E = {e:.2f} meV/원자   P = {LAST['pressure_kbar']:7.2f} kbar   갭 = {LAST.get('gap_on_mesh_eV', float('nan')):.4f} eV   {t:.1f}s")
 best_ec = pick(ECUTS, e_cut)
 
 print(f"② k점 수렴 (ecutwfc = {best_ec} Ry)")
